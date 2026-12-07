@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$PROJECT_DIR$/database/meridian.sql" value="89d3202f-92a7-49b0-ab55-aeb41edc5538" />
+    <file url="file://$PROJECT_DIR$/src/main/java/com/infiniteloopers/outpostmeridian/repository/DbInventoryRepository.java" value="89d3202f-92a7-49b0-ab55-aeb41edc5538" />
+    <file url="file://$PROJECT_DIR$/src/main/java/com/infiniteloopers/outpostmeridian/repository/DbPlayerRepository.java" value="89d3202f-92a7-49b0-ab55-aeb41edc5538" />
+  </component>
+</project>
