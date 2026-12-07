@@ -15,7 +15,6 @@ public abstract class BaseRepository<T> {
         this.db = db;
     }
 
-
     public T findById(int id) throws SQLException {
         String sql = "SELECT * FROM " + getTableName() + " WHERE id = ?";
         try (Connection connection = db.get();
@@ -41,18 +40,6 @@ public abstract class BaseRepository<T> {
         return result;
     }
 
-    public void save(T entity) throws SQLException {
-        throw new UnsupportedOperationException(
-                getClass().getSimpleName() + " understøtter ikke save");
-    }
-
-    public void delete(int id) throws SQLException {
-        throw new UnsupportedOperationException(
-                getClass().getSimpleName() + " understøtter ikke delete");
-    }
-
-
     protected abstract String getTableName() ;
     protected abstract T mapRow(ResultSet set) throws SQLException;
-
 }

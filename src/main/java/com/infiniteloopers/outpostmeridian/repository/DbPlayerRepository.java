@@ -25,6 +25,20 @@ public class DbPlayerRepository extends BaseRepository<Player> {
         }
     }
 
+    public int getCredits(int playerId) throws SQLException {
+        String sql = "SELECT * FROM player WHERE id = ?";
+        try (Connection connection = db.get();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, playerId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("credits");
+                }
+            }
+        }
+        throw new SQLException();
+    }
+
     @Override
     protected String getTableName() {
         return "player";
