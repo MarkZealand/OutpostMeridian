@@ -9,12 +9,12 @@ public class InventoryItem {
     private Item item;
 
     public InventoryItem(int id, int inventoryId, int slotNumber, int quantity, Item item) {
+        this.item = item;
         validateQuantity(quantity);
         this.id = id;
         this.inventoryId = inventoryId;
         this.slotNumber = slotNumber;
         this.quantity = quantity;
-        this.item = item;
     }
 
     public int getId() {

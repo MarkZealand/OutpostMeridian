@@ -6,6 +6,7 @@ import com.infiniteloopers.outpostmeridian.model.Player;
 import com.infiniteloopers.outpostmeridian.repository.*;
 
 import java.sql.SQLException;
+import java.util.List;
 
 public class PlayerService {
 
@@ -26,16 +27,19 @@ public class PlayerService {
     }
 
     public void addCredits(Player player, int amount) throws SQLException {
-        player.addCredits(amount);
         int newCreditValue = amount + dbPlayerRepository.getCredits(player.getId());
         dbPlayerRepository.updateCredits(player.getId(), newCreditValue);
+        player.setCredits(newCreditValue);
     }
 
     public void removeCredits(Player player, int amount) throws SQLException {
-        //Vi behøver ikke validere her, da vi allerede tjekker for beløbet i player klassen.
-        player.removeCredits(amount);
-        int newCreditValue = dbPlayerRepository.getCredits(player.getId()) - amount;
+        int currentCredits = dbPlayerRepository.getCredits(player.getId());
+        if (amount > currentCredits) {
+            throw new IllegalArgumentException("Not enough credits");
+        }
+        int newCreditValue = currentCredits - amount;
         dbPlayerRepository.updateCredits(player.getId(), newCreditValue);
+        player.setCredits(newCreditValue);
     }
 
     public Player loadPlayer(int id) throws SQLException {
@@ -50,5 +54,9 @@ public class PlayerService {
         player.setEquipment(equipment);
         player.setInventory(inventory);
         return player;
+    }
+
+    public List<Player> getPlayers() throws SQLException {
+        return dbPlayerRepository.findAll();
     }
 }

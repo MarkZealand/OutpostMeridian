@@ -1,14 +1,94 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="$CONTROLLER_NAME$"
-            prefHeight="400.0" prefWidth="600.0" >
-
-</AnchorPane>
+<BorderPane fx:controller="com.infiniteloopers.outpostmeridian.ui.MainController" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+    <top>
+        <VBox prefHeight="150.0" prefWidth="100.0" BorderPane.alignment="CENTER">
+            <children>
+                <HBox prefHeight="100.0" prefWidth="200.0">
+                    <children>
+                        <ComboBox fx:id="playerSelector" onAction="#selectPlayer" prefWidth="200.0" promptText="Select player">
+                            <HBox.margin>
+                                <Insets left="20.0" right="20.0" />
+                            </HBox.margin>
+                        </ComboBox>
+                        <Label fx:id="playerCredits" layoutX="10.0" layoutY="10.0" prefWidth="200.0" text="Player Credits:" />
+                        <Label fx:id="inventoryWeight" layoutX="43.0" layoutY="10.0" prefWidth="200.0" text="Inventory Weight:" />
+                        <Label fx:id="inventorySlots" layoutX="76.0" layoutY="10.0" prefWidth="200.0" text="Inventory Slots:" />
+                    </children>
+                </HBox>
+                <HBox layoutX="10.0" layoutY="10.0" prefHeight="100.0" prefWidth="200.0">
+                    <children>
+                        <Button fx:id="addRandomItemButton" mnemonicParsing="false" onAction="#addRandomItem" text="Add Random Item">
+                            <HBox.margin>
+                                <Insets left="20.0" right="20.0" />
+                            </HBox.margin>
+                        </Button>
+                        <Button fx:id="removeItemButton" layoutX="10.0" layoutY="10.0" mnemonicParsing="false" onAction="#removeItem" text="Remove Item">
+                            <HBox.margin>
+                                <Insets right="20.0" />
+                            </HBox.margin>
+                        </Button>
+                        <Button fx:id="equipItemButton" layoutX="70.0" layoutY="10.0" mnemonicParsing="false" onAction="#equipItem" text="Equip Item">
+                            <HBox.margin>
+                                <Insets right="20.0" />
+                            </HBox.margin>
+                        </Button>
+                        <Button fx:id="unequipItemButton" layoutX="130.0" layoutY="10.0" mnemonicParsing="false" onAction="#unequipItem" text="Unequip Item">
+                            <HBox.margin>
+                                <Insets right="20.0" />
+                            </HBox.margin>
+                        </Button>
+                        <Button fx:id="unlockSlotButton" layoutX="190.0" layoutY="10.0" mnemonicParsing="false" onAction="#unlockSlot" text="Unlock Slot">
+                            <HBox.margin>
+                                <Insets right="20.0" />
+                            </HBox.margin>
+                        </Button>
+                        <ComboBox fx:id="sort" onAction="#refreshInventory" prefHeight="26.0" prefWidth="150.0" promptText="Sort by">
+                            <HBox.margin>
+                                <Insets right="20.0" />
+                            </HBox.margin>
+                        </ComboBox>
+                        <ComboBox fx:id="categoryFilter" layoutX="635.0" layoutY="10.0" onAction="#refreshInventory" prefHeight="26.0" prefWidth="140.0" promptText="Filter category" />
+                    </children>
+                </HBox>
+            </children>
+            <padding>
+                <Insets top="20.0" />
+            </padding>
+        </VBox>
+    </top>
+    <center>
+        <TableView fx:id="inventoryTable" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+            <columns>
+                <TableColumn fx:id="slotColumn" prefWidth="75.0" text="Slot #" />
+                <TableColumn fx:id="nameColumn" prefWidth="120.0" text="Name" />
+                <TableColumn fx:id="weightColumn" prefWidth="75.0" text="Weight" />
+                <TableColumn fx:id="categoryColumn" prefWidth="100.0" text="Category" />
+                <TableColumn fx:id="quantityColumn" prefWidth="75.0" text="Quantity" />
+                <TableColumn fx:id="equipmentSlotColumn" prefWidth="100.0" text="Equipment Slot" />
+                <TableColumn fx:id="equippedColumn" prefWidth="106.0" text="Equipped?" />
+                <TableColumn fx:id="valueColumn" prefWidth="93.0" text="Value" />
+            </columns>
+        </TableView>
+    </center>
+    <bottom>
+        <Label fx:id="messageLabel" minHeight="30.0" prefWidth="900.0" text="Select a player to load their inventory." wrapText="true" BorderPane.alignment="CENTER">
+            <BorderPane.margin>
+                <Insets />
+            </BorderPane.margin>
+            <padding>
+                <Insets left="20.0" />
+            </padding>
+        </Label>
+    </bottom>
+</BorderPane>

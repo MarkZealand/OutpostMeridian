@@ -3,12 +3,13 @@ package com.infiniteloopers.outpostmeridian.model;
 public class  Equipment{
     private int id;
     private int playerId;
-    private Item head;
-    private Item body;
-    private Item primaryHand;
-    private Item offHand;
+    private InventoryItem head;
+    private InventoryItem body;
+    private InventoryItem primaryHand;
+    private InventoryItem offHand;
 
-    public Equipment(int id, int playerId, Item head, Item body, Item primaryHand, Item offHand) {
+    public Equipment(int id, int playerId, InventoryItem head, InventoryItem body,
+                     InventoryItem primaryHand, InventoryItem offHand) {
         this.id = id;
         this.playerId = playerId;
         this.head = head;
@@ -25,23 +26,23 @@ public class  Equipment{
         return playerId;
     }
 
-    public Item getHead() {
+    public InventoryItem getHead() {
         return head;
     }
 
-    public Item getBody() {
+    public InventoryItem getBody() {
         return body;
     }
 
-    public Item getPrimaryHand() {
+    public InventoryItem getPrimaryHand() {
         return primaryHand;
     }
 
-    public Item getOffHand() {
+    public InventoryItem getOffHand() {
         return offHand;
     }
 
-    public boolean isEquipped(Item item) {
+    public boolean isEquipped(InventoryItem item) {
         return item != null
                 && ((head != null && head.getId() == item.getId())
                 || (body != null && body.getId() == item.getId())
@@ -49,20 +50,20 @@ public class  Equipment{
                 || (offHand != null && offHand.getId() == item.getId()));
     }
 
-    public void setHead(Item head) {
+    public void setHead(InventoryItem head) {
         this.head = head;
     }
 
-    public void setBody(Item body) {
+    public void setBody(InventoryItem body) {
         this.body = body;
     }
 
     //Skal tjekke om twohand eller ej...
-    public void setPrimaryHand(Item primaryHand) {
+    public void setPrimaryHand(InventoryItem primaryHand) {
         this.primaryHand = primaryHand;
     }
 
-    public void setOffHand(Item offHand) {
+    public void setOffHand(InventoryItem offHand) {
         this.offHand = offHand;
     }
 }

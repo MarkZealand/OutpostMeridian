@@ -27,6 +27,10 @@ public class Player {
         return credits;
     }
 
+    public void setCredits(int credits) {
+        this.credits = credits;
+    }
+
     public Inventory getInventory() {
         return inventory;
     }

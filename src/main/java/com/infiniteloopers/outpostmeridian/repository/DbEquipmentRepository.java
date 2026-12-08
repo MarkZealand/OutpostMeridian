@@ -2,7 +2,7 @@ package com.infiniteloopers.outpostmeridian.repository;
 
 import com.infiniteloopers.outpostmeridian.config.DatabaseConnection;
 import com.infiniteloopers.outpostmeridian.model.Equipment;
-import com.infiniteloopers.outpostmeridian.model.Item;
+import com.infiniteloopers.outpostmeridian.model.InventoryItem;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -12,11 +12,11 @@ import java.util.NoSuchElementException;
 
 public class DbEquipmentRepository  extends BaseRepository<Equipment> {
 
-    private final DbItemRepository dbItemRepository;
+    private final DbInventoryItemRepository dbInventoryItemRepository;
 
-    public DbEquipmentRepository(DatabaseConnection db, DbItemRepository dbItemRepository) {
+    public DbEquipmentRepository(DatabaseConnection db, DbInventoryItemRepository dbInventoryItemRepository) {
         super(db);
-        this.dbItemRepository = dbItemRepository;
+        this.dbInventoryItemRepository = dbInventoryItemRepository;
     }
 
     @Override
@@ -41,11 +41,11 @@ public class DbEquipmentRepository  extends BaseRepository<Equipment> {
         }
     }
 
-    private Item loadItem(Integer itemId) throws SQLException {
-        if (itemId == null) {
+    private InventoryItem loadInventoryItem(Integer inventoryItemId) throws SQLException {
+        if (inventoryItemId == null) {
             return null;
         }
-        return dbItemRepository.findById(itemId);
+        return dbInventoryItemRepository.findById(inventoryItemId);
     }
 
     @Override
@@ -55,14 +55,14 @@ public class DbEquipmentRepository  extends BaseRepository<Equipment> {
         return new Equipment(
                 id,
                 playerId,
-                loadItem((Integer) rs.getObject("head_item_id")),
-                loadItem((Integer) rs.getObject("body_item_id")),
-                loadItem((Integer) rs.getObject("primary_item_id")),
-                loadItem((Integer) rs.getObject("offhand_item_id"))
+                loadInventoryItem((Integer) rs.getObject("head_inventory_item_id")),
+                loadInventoryItem((Integer) rs.getObject("body_inventory_item_id")),
+                loadInventoryItem((Integer) rs.getObject("primary_inventory_item_id")),
+                loadInventoryItem((Integer) rs.getObject("offhand_inventory_item_id"))
         );
     }
 
-    private Integer getItemId(Item item) {
+    private Integer getInventoryItemId(InventoryItem item) {
         if (item == null) {
             return null;
         }
@@ -70,16 +70,18 @@ public class DbEquipmentRepository  extends BaseRepository<Equipment> {
     }
 
     public void update(Equipment equipment) throws SQLException {
-        String sql = "UPDATE equipment SET head_item_id = ?, body_item_id = ?, " +
-                "primary_item_id = ?, offhand_item_id = ? WHERE id = ?";
+        String sql = "UPDATE equipment SET head_inventory_item_id = ?, body_inventory_item_id = ?, " +
+                "primary_inventory_item_id = ?, offhand_inventory_item_id = ? WHERE id = ?";
         try (Connection connection = db.get();
              PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setObject(1, getItemId(equipment.getHead()));
-            ps.setObject(2, getItemId(equipment.getBody()));
-            ps.setObject(3, getItemId(equipment.getPrimaryHand()));
-            ps.setObject(4, getItemId(equipment.getOffHand()));
+            ps.setObject(1, getInventoryItemId(equipment.getHead()));
+            ps.setObject(2, getInventoryItemId(equipment.getBody()));
+            ps.setObject(3, getInventoryItemId(equipment.getPrimaryHand()));
+            ps.setObject(4, getInventoryItemId(equipment.getOffHand()));
             ps.setInt(5, equipment.getId());
-            ps.executeUpdate();
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("Equipment with id " + equipment.getId() + " does not exist");
+            }
         }
     }
 

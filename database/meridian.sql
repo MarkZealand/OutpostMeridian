@@ -43,14 +43,14 @@ create table equipment (
                            id INTEGER PRIMARY KEY auto_increment,
                            player_id INTEGER UNIQUE,
                            FOREIGN KEY (player_id) REFERENCES player(id),
-                           head_item_id INTEGER,
-                           FOREIGN KEY (head_item_id) REFERENCES item(id) ON DELETE SET NULL,
-                           body_item_id INTEGER,
-                           FOREIGN KEY (body_item_id) REFERENCES item(id) ON DELETE SET NULL,
-                           primary_item_id INTEGER,
-                           FOREIGN KEY (primary_item_id) REFERENCES item(id) ON DELETE SET NULL,
-                           offhand_item_id INTEGER,
-                           FOREIGN KEY (offhand_item_id) REFERENCES item(id) ON DELETE SET NULL
+                           head_inventory_item_id INTEGER,
+                           FOREIGN KEY (head_inventory_item_id) REFERENCES inventory_item(id) ON DELETE SET NULL,
+                           body_inventory_item_id INTEGER,
+                           FOREIGN KEY (body_inventory_item_id) REFERENCES inventory_item(id) ON DELETE SET NULL,
+                           primary_inventory_item_id INTEGER,
+                           FOREIGN KEY (primary_inventory_item_id) REFERENCES inventory_item(id) ON DELETE SET NULL,
+                           offhand_inventory_item_id INTEGER,
+                           FOREIGN KEY (offhand_inventory_item_id) REFERENCES inventory_item(id) ON DELETE SET NULL
 );
 
 insert into player (name, credits)
@@ -89,7 +89,8 @@ VALUES
     (2, 4, 5, 2),
     (2, 5, 6, 12);
 
-insert into equipment (player_id, head_item_id, body_item_id, primary_item_id, offhand_item_id)
+insert into equipment (player_id, head_inventory_item_id, body_inventory_item_id,
+                       primary_inventory_item_id, offhand_inventory_item_id)
 VALUES
     (1, 3, 4, 7, 2),
-    (2, 3, 4, 8, NULL);
+    (2, 8, 9, 10, NULL);

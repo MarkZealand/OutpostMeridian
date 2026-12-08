@@ -5,7 +5,7 @@ import com.infiniteloopers.outpostmeridian.model.enums.ItemCategory;
 
 public class Item {
 
-    public static final int MAX_STACK_LIMIT = 10;
+    public static final int MAX_STACK_LIMIT = 20;
 
     private int id;
     private String name;
@@ -14,7 +14,6 @@ public class Item {
     private HandType handType;
     private int maxStack;
     private int itemValue;
-
 
     public Item(int id, String name, double weightKg, ItemCategory category,
                 HandType handType, int maxStack, int itemValue) {

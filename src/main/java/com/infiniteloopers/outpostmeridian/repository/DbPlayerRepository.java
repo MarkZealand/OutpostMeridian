@@ -21,7 +21,17 @@ public class DbPlayerRepository extends BaseRepository<Player> {
              PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, newCredits);
             ps.setInt(2, playerId);
-            ps.executeUpdate();
+            if (ps.executeUpdate() == 0) {
+                try (PreparedStatement check = connection.prepareStatement(
+                        "SELECT 1 FROM player WHERE id = ?")) {
+                    check.setInt(1, playerId);
+                    try (ResultSet rs = check.executeQuery()) {
+                        if (!rs.next()) {
+                            throw new SQLException("Player with id " + playerId + " does not exist");
+                        }
+                    }
+                }
+            }
         }
     }
 
