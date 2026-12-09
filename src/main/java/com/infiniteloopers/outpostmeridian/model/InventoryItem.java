@@ -1,5 +1,9 @@
 package com.infiniteloopers.outpostmeridian.model;
 
+//Et InventoryItem adskiller sig fra Item klassen, da dette repræsenterer en specifik instans af et item.
+// Altså et unikt item i et givent inventory. Et InventoryItem kan have flere antal i en stak, der i princippet er unikke InventoryItems,
+// men håndteres som ét enkelt i InventoryVisning.
+
 public class InventoryItem {
 
     private int id;

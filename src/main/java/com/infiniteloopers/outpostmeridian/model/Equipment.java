@@ -1,5 +1,7 @@
 package com.infiniteloopers.outpostmeridian.model;
 
+//Modellen for equipment-setup, altså den klasse der holder styr på referencer for en given spillers equipment sæt.
+
 public class  Equipment{
     private int id;
     private int playerId;
@@ -58,7 +60,6 @@ public class  Equipment{
         this.body = body;
     }
 
-    //Skal tjekke om twohand eller ej...
     public void setPrimaryHand(InventoryItem primaryHand) {
         this.primaryHand = primaryHand;
     }

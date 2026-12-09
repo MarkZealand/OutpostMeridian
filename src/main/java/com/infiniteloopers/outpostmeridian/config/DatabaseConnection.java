@@ -4,6 +4,8 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
+//Klasse med konstante indstillinger for databaseforbindelse, samt get() Connection metoden der opretter forbindelsen.
+
 public class DatabaseConnection {
 
     private static final String URL  = getEnv("DB_URL", "jdbc:mysql://localhost:3306/meridian");
@@ -13,7 +15,10 @@ public class DatabaseConnection {
 
     private static String getEnv(String key, String fallback) {
         String value = System.getenv(key);
-        return value != null ? value : fallback;
+        if (value != null) {
+            return value;
+        }
+        return fallback;
     }
 
     static {

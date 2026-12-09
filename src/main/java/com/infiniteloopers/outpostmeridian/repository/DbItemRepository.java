@@ -6,29 +6,13 @@ import com.infiniteloopers.outpostmeridian.model.enums.ItemCategory;
 import com.infiniteloopers.outpostmeridian.model.Item;
 
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
 
+//DbItemRepository læser Item-objekter fra databasen.
+//BaseRepository står for de fælles opslag, mens denne klasse oversætter rækker til Item-objekter.
 public class DbItemRepository extends BaseRepository<Item> {
 
     public DbItemRepository(DatabaseConnection db) {
         super(db);
-    }
-
-    //Unik metode for ItemRepository klassen, hvor vi filtrerer items baseret på en specifik kategori.
-    public List<Item> findByCategory(ItemCategory category) throws SQLException {
-        List<Item> items = new ArrayList<>();
-        String sql = "SELECT * FROM item WHERE category = ?";
-        try (Connection connection = db.get();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setString(1, category.toString());
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    items.add(mapRow(rs));
-                }
-            }
-        }
-        return items;
     }
 
     //Override af mapRow() så vi kan oprette et nyt Item objekt med de specifikke værdier fra databasen

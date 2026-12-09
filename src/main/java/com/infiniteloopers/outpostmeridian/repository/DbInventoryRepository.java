@@ -10,6 +10,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.NoSuchElementException;
 
+//DbInventoryRepository håndterer databaseopslag og ændringer for Inventory-objekter.
+//Den kan blandt andet finde et inventory ud fra spillerens ID og gemme ændringer i oplåste slots.
 public class DbInventoryRepository extends BaseRepository<Inventory> {
 
     public DbInventoryRepository(DatabaseConnection db) {
@@ -26,47 +28,6 @@ public class DbInventoryRepository extends BaseRepository<Inventory> {
             preparedStatement.setInt(2, id);
             if (preparedStatement.executeUpdate() == 0) {
                 throw new SQLException("Inventory with id " + id + " does not exist");
-            }
-        }
-    }
-
-    public void updateUnlockState(int playerId, int newCredits, int inventoryId,
-                                  int newSlotCount) throws SQLException {
-        String updatePlayer = "UPDATE player SET credits = ? WHERE id = ?";
-        String updateInventory = "UPDATE inventory SET unlocked_slots = ? WHERE id = ?";
-
-        try (Connection connection = db.get()) {
-            connection.setAutoCommit(false);
-            try (PreparedStatement playerStatement = connection.prepareStatement(updatePlayer);
-                 PreparedStatement inventoryStatement = connection.prepareStatement(updateInventory)) {
-                playerStatement.setInt(1, newCredits);
-                playerStatement.setInt(2, playerId);
-                if (playerStatement.executeUpdate() == 0) {
-                    try (PreparedStatement check = connection.prepareStatement(
-                            "SELECT 1 FROM player WHERE id = ?")) {
-                        check.setInt(1, playerId);
-                        try (ResultSet rs = check.executeQuery()) {
-                            if (!rs.next()) {
-                                throw new SQLException("Player with id " + playerId + " does not exist");
-                            }
-                        }
-                    }
-                }
-
-                inventoryStatement.setInt(1, newSlotCount);
-                inventoryStatement.setInt(2, inventoryId);
-                if (inventoryStatement.executeUpdate() == 0) {
-                    throw new SQLException("Inventory with id " + inventoryId + " does not exist");
-                }
-
-                connection.commit();
-            } catch (SQLException exception) {
-                try {
-                    connection.rollback();
-                } catch (SQLException rollbackException) {
-                    exception.addSuppressed(rollbackException);
-                }
-                throw exception;
             }
         }
     }

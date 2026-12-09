@@ -10,6 +10,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.NoSuchElementException;
 
+//DbEquipmentRepository læser og opdaterer spillerens udstyr i databasen.
+//Udstyrspladserne peger på InventoryItem-rækker, som den henter via DbInventoryItemRepository.
 public class DbEquipmentRepository  extends BaseRepository<Equipment> {
 
     private final DbInventoryItemRepository dbInventoryItemRepository;

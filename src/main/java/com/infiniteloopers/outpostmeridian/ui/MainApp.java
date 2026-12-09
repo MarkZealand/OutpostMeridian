@@ -15,6 +15,8 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+//MainApp starter JavaFX-vinduet og opretter programmets repositories, services og facade.
+//Derefter indlæser den FXML-visningen og giver controlleren adgang til facaden.
 public class MainApp extends Application {
 
     @Override
@@ -32,7 +34,7 @@ public class MainApp extends Application {
         PlayerService playerService = new PlayerService(
                 playerRepository, equipmentRepository, inventoryItemRepository, inventoryRepository);
         InventoryService inventoryService = new InventoryService(
-                inventoryRepository, inventoryItemRepository);
+                inventoryRepository, playerRepository, inventoryItemRepository);
         EquipmentService equipmentService = new EquipmentService(
                 playerRepository, equipmentRepository, inventoryRepository, inventoryItemRepository);
         InventoryFacade facade = new InventoryFacade(

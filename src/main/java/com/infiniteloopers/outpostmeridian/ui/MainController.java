@@ -1,6 +1,7 @@
 package com.infiniteloopers.outpostmeridian.ui;
 
 import com.infiniteloopers.outpostmeridian.facade.InventoryFacade;
+import com.infiniteloopers.outpostmeridian.exception.InventoryWeightLimitException;
 import com.infiniteloopers.outpostmeridian.model.InventoryItem;
 import com.infiniteloopers.outpostmeridian.model.Player;
 import com.infiniteloopers.outpostmeridian.model.enums.ItemCategory;
@@ -8,17 +9,22 @@ import com.infiniteloopers.outpostmeridian.model.enums.SortCriteria;
 import javafx.collections.FXCollections;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.util.Callback;
 import javafx.util.StringConverter;
 
 import java.sql.SQLException;
 import java.util.NoSuchElementException;
 
+//MainController håndterer brugerens handlinger fra FXML-visningen.
+//Den kalder facaden for at udføre handlinger og opdaterer visningen med resultatet.
 public class MainController {
 
     @FXML private ComboBox<Player> playerSelector;
@@ -43,12 +49,17 @@ public class MainController {
     private InventoryFacade facade;
     private Player player;
 
+    //Vi opsætter dropdowns og tabelkolonner her, så inventory-visningen er klar til at blive brugt.
+    //Vi gør det i initialize(), fordi JavaFX kalder metoden, når FXML-visningen er indlæst.
     @FXML
     private void initialize() {
-        playerSelector.setConverter(new StringConverter<>() {
+        playerSelector.setConverter(new StringConverter<Player>() {
             @Override
             public String toString(Player player) {
-                return player == null ? "" : player.getName() + " (ID: " + player.getId() + ")";
+                if (player == null) {
+                    return "";
+                }
+                return player.getName() + " (ID: " + player.getId() + ")";
             }
 
             @Override
@@ -56,18 +67,27 @@ public class MainController {
                 return null;
             }
         });
-        playerSelector.setCellFactory(list -> new ListCell<>() {
-            @Override
-            protected void updateItem(Player player, boolean empty) {
-                super.updateItem(player, empty);
-                setText(empty || player == null
-                        ? null : player.getName() + " (ID: " + player.getId() + ")");
-            }
-        });
+        playerSelector.setCellFactory(
+                new Callback<ListView<Player>, ListCell<Player>>() {
+                    @Override
+                    public ListCell<Player> call(ListView<Player> list) {
+                        return new ListCell<Player>() {
+                            @Override
+                            protected void updateItem(Player player, boolean empty) {
+                                super.updateItem(player, empty);
+                                if (empty || player == null) {
+                                    setText(null);
+                                } else {
+                                    setText(player.getName() + " (ID: " + player.getId() + ")");
+                                }
+                            }
+                        };
+                    }
+                });
 
         sort.setItems(FXCollections.observableArrayList(
-                "Standard sortering", "Name", "Weight", "Category", "Value"));
-        sort.setValue("Standard sortering");
+                "Default sort", "Name", "Weight", "Category", "Value"));
+        sort.setValue("Default sort");
 
         categoryFilter.getItems().add("All categories");
         for (ItemCategory category : ItemCategory.values()) {
@@ -75,24 +95,82 @@ public class MainController {
         }
         categoryFilter.setValue("All categories");
 
-        slotColumn.setCellValueFactory(cell ->
-                new ReadOnlyObjectWrapper<>(cell.getValue().getSlotNumber()));
-        nameColumn.setCellValueFactory(cell ->
-                new ReadOnlyStringWrapper(cell.getValue().getItem().getName()));
-        weightColumn.setCellValueFactory(cell ->
-                new ReadOnlyObjectWrapper<>(cell.getValue().getItem().getWeightKg()));
-        categoryColumn.setCellValueFactory(cell ->
-                new ReadOnlyStringWrapper(cell.getValue().getItem().getCategory().name()));
-        quantityColumn.setCellValueFactory(cell ->
-                new ReadOnlyObjectWrapper<>(cell.getValue().getQuantity()));
-        equipmentSlotColumn.setCellValueFactory(cell ->
-                new ReadOnlyStringWrapper(facade == null
-                        ? "" : facade.getEquipmentSlotType(cell.getValue())));
-        equippedColumn.setCellValueFactory(cell ->
-                new ReadOnlyStringWrapper(facade != null && player != null
-                        && facade.isItemEquipped(player, cell.getValue()) ? "Equipped" : ""));
-        valueColumn.setCellValueFactory(cell ->
-                new ReadOnlyObjectWrapper<>(cell.getValue().getItem().getItemValue()));
+        slotColumn.setCellValueFactory(
+                new Callback<TableColumn.CellDataFeatures<InventoryItem, Number>, ObservableValue<Number>>() {
+                    @Override
+                    public ObservableValue<Number> call(
+                            TableColumn.CellDataFeatures<InventoryItem, Number> cell) {
+                        return new ReadOnlyObjectWrapper<Number>(cell.getValue().getSlotNumber());
+                    }
+                });
+        nameColumn.setCellValueFactory(
+                new Callback<TableColumn.CellDataFeatures<InventoryItem, String>, ObservableValue<String>>() {
+                    @Override
+                    public ObservableValue<String> call(
+                            TableColumn.CellDataFeatures<InventoryItem, String> cell) {
+                        return new ReadOnlyStringWrapper(cell.getValue().getItem().getName());
+                    }
+                });
+        weightColumn.setCellValueFactory(
+                new Callback<TableColumn.CellDataFeatures<InventoryItem, Number>, ObservableValue<Number>>() {
+                    @Override
+                    public ObservableValue<Number> call(
+                            TableColumn.CellDataFeatures<InventoryItem, Number> cell) {
+                        return new ReadOnlyObjectWrapper<Number>(
+                                cell.getValue().getItem().getWeightKg());
+                    }
+                });
+        categoryColumn.setCellValueFactory(
+                new Callback<TableColumn.CellDataFeatures<InventoryItem, String>, ObservableValue<String>>() {
+                    @Override
+                    public ObservableValue<String> call(
+                            TableColumn.CellDataFeatures<InventoryItem, String> cell) {
+                        return new ReadOnlyStringWrapper(
+                                cell.getValue().getItem().getCategory().name());
+                    }
+                });
+        quantityColumn.setCellValueFactory(
+                new Callback<TableColumn.CellDataFeatures<InventoryItem, Number>, ObservableValue<Number>>() {
+                    @Override
+                    public ObservableValue<Number> call(
+                            TableColumn.CellDataFeatures<InventoryItem, Number> cell) {
+                        return new ReadOnlyObjectWrapper<Number>(cell.getValue().getQuantity());
+                    }
+                });
+        equipmentSlotColumn.setCellValueFactory(
+                new Callback<TableColumn.CellDataFeatures<InventoryItem, String>, ObservableValue<String>>() {
+                    @Override
+                    public ObservableValue<String> call(
+                            TableColumn.CellDataFeatures<InventoryItem, String> cell) {
+                        if (facade == null) {
+                            return new ReadOnlyStringWrapper("");
+                        }
+                        return new ReadOnlyStringWrapper(
+                                facade.getEquipmentSlotType(cell.getValue()));
+                    }
+                });
+        equippedColumn.setCellValueFactory(
+                new Callback<TableColumn.CellDataFeatures<InventoryItem, String>, ObservableValue<String>>() {
+                    @Override
+                    public ObservableValue<String> call(
+                            TableColumn.CellDataFeatures<InventoryItem, String> cell) {
+                        if (facade != null && player != null
+                                && facade.isItemEquipped(player, cell.getValue())) {
+                            return new ReadOnlyStringWrapper("Equipped");
+                        }
+                        return new ReadOnlyStringWrapper("");
+                    }
+                });
+        valueColumn.setCellValueFactory(
+                new Callback<TableColumn.CellDataFeatures<InventoryItem, Number>, ObservableValue<Number>>() {
+                    @Override
+                    public ObservableValue<Number> call(
+                            TableColumn.CellDataFeatures<InventoryItem, Number> cell) {
+                        return new ReadOnlyObjectWrapper<Number>(
+                                cell.getValue().getItem().getItemValue());
+                    }
+                });
+
     }
 
     void setFacade(InventoryFacade facade) {
@@ -103,7 +181,7 @@ public class MainController {
             clearInventory();
             messageLabel.setText("Select a player to load their inventory.");
         } catch (SQLException | IllegalArgumentException exception) {
-            showMessage(exception.getMessage());
+            showError(exception);
         }
     }
 
@@ -124,7 +202,7 @@ public class MainController {
         } catch (SQLException | NoSuchElementException | IllegalArgumentException exception) {
             player = null;
             clearInventory();
-            showMessage(exception.getMessage());
+            showError(exception);
         }
     }
 
@@ -137,8 +215,9 @@ public class MainController {
             facade.addRandomItem(player);
             refreshInventory();
             messageLabel.setText("Added a random item.");
-        } catch (SQLException | IllegalArgumentException | IllegalStateException exception) {
-            showMessage(exception.getMessage());
+        } catch (SQLException | InventoryWeightLimitException
+                 | IllegalArgumentException | IllegalStateException exception) {
+            showError(exception);
         }
     }
 
@@ -157,7 +236,7 @@ public class MainController {
             refreshInventory();
             messageLabel.setText("Removed one item.");
         } catch (SQLException | IllegalArgumentException | IllegalStateException exception) {
-            showMessage(exception.getMessage());
+            showError(exception);
         }
     }
 
@@ -176,7 +255,7 @@ public class MainController {
             refreshInventory();
             messageLabel.setText("Item equipped.");
         } catch (SQLException | IllegalArgumentException | IllegalStateException exception) {
-            showMessage(exception.getMessage());
+            showError(exception);
         }
     }
 
@@ -195,7 +274,7 @@ public class MainController {
             refreshInventory();
             messageLabel.setText("Item unequipped.");
         } catch (SQLException | IllegalArgumentException | IllegalStateException exception) {
-            showMessage(exception.getMessage());
+            showError(exception);
         }
     }
 
@@ -209,7 +288,7 @@ public class MainController {
             refreshInventory();
             messageLabel.setText("Unlocked one slot.");
         } catch (SQLException | IllegalArgumentException | IllegalStateException exception) {
-            showMessage(exception.getMessage());
+            showError(exception);
         }
     }
 
@@ -218,11 +297,14 @@ public class MainController {
         if (facade == null || player == null) {
             return;
         }
-        ItemCategory category = "All categories".equals(categoryFilter.getValue())
-                ? null : ItemCategory.valueOf(categoryFilter.getValue());
-        SortCriteria sortCriteria = sort.getValue() == null
-                || "Standard sortering".equals(sort.getValue())
-                ? null : SortCriteria.valueOf(sort.getValue().toUpperCase());
+        ItemCategory category = null;
+        if (!"All categories".equals(categoryFilter.getValue())) {
+            category = ItemCategory.valueOf(categoryFilter.getValue());
+        }
+        SortCriteria sortCriteria = null;
+        if (sort.getValue() != null && !"Default sort".equals(sort.getValue())) {
+            sortCriteria = SortCriteria.valueOf(sort.getValue().toUpperCase());
+        }
         inventoryTable.setItems(FXCollections.observableArrayList(
                 facade.getDisplayItems(player, category, sortCriteria)));
         inventoryTable.refresh();
@@ -241,8 +323,21 @@ public class MainController {
     }
 
     private void showMessage(String message) {
-        String text = message == null ? "An unexpected error occurred." : message;
+        String text = message;
+        if (text == null) {
+            text = "An unexpected error occurred.";
+        }
         messageLabel.setText(text);
+    }
+
+    private void showError(Exception exception) {
+        if (exception instanceof SQLException) {
+            showMessage("The operation could not be completed because of a database error.");
+        } else if (exception instanceof NoSuchElementException) {
+            showMessage("The selected player's data could not be found.");
+        } else {
+            showMessage(exception.getMessage());
+        }
     }
 
     private boolean hasPlayer() {
@@ -252,4 +347,6 @@ public class MainController {
         }
         return true;
     }
+
+
 }

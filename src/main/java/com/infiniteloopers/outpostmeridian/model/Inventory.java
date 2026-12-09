@@ -3,6 +3,10 @@ package com.infiniteloopers.outpostmeridian.model;
 import java.util.ArrayList;
 import java.util.List;
 
+//Inventory modellen der holder styr på de overordnede regler og referencer for et inventory.
+//Da hver spiller skal kunne have et inventory, har vi en public konstruktør der udover reglerne også kræver et playerId.
+//Klassen har et par standard getters, men også en udregning af den samlede vægt af InventoryItems, og mulighed for at sette antal af unlockedSlots.
+
 public class Inventory {
     private int id;
     private int playerId;
@@ -10,7 +14,7 @@ public class Inventory {
     private int maxSlots = 160;
     private int unlockedSlots = 40;
     private int slotUnlockCost = 10;
-    private List<InventoryItem> items = new ArrayList<>();
+    private List<InventoryItem> items = new ArrayList<InventoryItem>();
 
     public Inventory(int id, int playerId, double maxWeightKg, int maxSlots,
                      int unlockedSlots, int slotUnlockCost) {
@@ -23,9 +27,6 @@ public class Inventory {
     }
     public int getId() {
         return id;
-    }
-    public int getPlayerId() {
-        return playerId;
     }
     public double getMaxWeightKg() {
         return maxWeight;
@@ -43,14 +44,11 @@ public class Inventory {
     public double totalWeight() {
         double total = 0;
         for (InventoryItem item : items) {
-            total += item.getItem().getWeightKg() * item.getQuantity();
+            total = total + item.getItem().getWeightKg() * item.getQuantity();
         }
         return total;
     }
 
-    public boolean isSlotUnlocked(int slotNumber) {
-        return slotNumber >= 1 && slotNumber <= unlockedSlots;
-    }
     public int getUnlockedSlots() {
         return unlockedSlots;
     }

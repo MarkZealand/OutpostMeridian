@@ -8,9 +8,11 @@ import com.infiniteloopers.outpostmeridian.repository.*;
 import java.sql.SQLException;
 import java.util.List;
 
+//PlayerService samler logik for at hente spillere og samle deres tilknyttede data.
+//Den bruger repositories til at hente Player, Inventory, InventoryItem og Equipment fra databasen.
 public class PlayerService {
 
-    //Vi bliver nødt til at have en reference til disse 4 repositories for at loade en player og manipulere credits.
+    //Vi bruger disse repositories til at hente en player og dens inventory og equipment.
     //De har brug for at kunne hente og opdatere data i databasen.
     //DErfor skal vi sende disse referencer med når vi kalder PlayerService konstrktøren.
 
@@ -24,22 +26,6 @@ public class PlayerService {
         this.dbEquipmentRepository = dbEquipmentRepository;
         this.dbInventoryItemRepository = dbInventoryItemRepository;
         this.dbInventoryRepository = dbInventoryRepository;
-    }
-
-    public void addCredits(Player player, int amount) throws SQLException {
-        int newCreditValue = amount + dbPlayerRepository.getCredits(player.getId());
-        dbPlayerRepository.updateCredits(player.getId(), newCreditValue);
-        player.setCredits(newCreditValue);
-    }
-
-    public void removeCredits(Player player, int amount) throws SQLException {
-        int currentCredits = dbPlayerRepository.getCredits(player.getId());
-        if (amount > currentCredits) {
-            throw new IllegalArgumentException("Not enough credits");
-        }
-        int newCreditValue = currentCredits - amount;
-        dbPlayerRepository.updateCredits(player.getId(), newCreditValue);
-        player.setCredits(newCreditValue);
     }
 
     public Player loadPlayer(int id) throws SQLException {

@@ -13,6 +13,8 @@ import com.infiniteloopers.outpostmeridian.repository.DbPlayerRepository;
 
 import java.sql.SQLException;
 
+//EquipmentService håndterer reglerne for at udstyre og fjerne udstyr fra en spiller.
+//Den kontrollerer blandt andet, om spilleren ejer itemet, og om udstyrspladserne kan bruges.
 public class  EquipmentService {
 
     private final DbPlayerRepository dbPlayerRepository;
@@ -29,10 +31,10 @@ public class  EquipmentService {
 
     public void equipItem(InventoryItem item, Player player) throws SQLException {
         if (!playerOwnsItem(player, item)) {
-            throw new IllegalStateException("Player does not own this item");
+            throw new IllegalStateException("This item does not belong to the selected player.");
         }
         if (!canEquip(player, item)) {
-            throw new IllegalStateException("Cannot equip this item");
+            throw new IllegalStateException("This item cannot be equipped in the current setup.");
         }
 
         String slot = getEquipmentSlotType(item);
@@ -57,7 +59,7 @@ public class  EquipmentService {
 
     public void unequipItem(InventoryItem item, Player player) throws SQLException {
         if (!playerOwnsItem(player, item)) {
-            throw new IllegalStateException("Player does not own this item");
+            throw new IllegalStateException("This item does not belong to the selected player.");
         }
         Equipment equipment = player.getEquipment();
         InventoryItem head = equipment.getHead();
@@ -74,7 +76,7 @@ public class  EquipmentService {
         } else if (offHand != null && offHand.getId() == item.getId()) {
             offHand = null;
         } else {
-            throw new IllegalStateException("Item is not equipped");
+            throw new IllegalStateException("This item is not equipped.");
         }
 
         saveEquipment(equipment, head, body, primary, offHand);
@@ -92,6 +94,8 @@ public class  EquipmentService {
         equipment.setOffHand(offHand);
     }
 
+    //Vi kontrollerer først, om itemet passer til en udstyrsplads, og om pladsen er ledig.
+    //Vi tjekker også to-håndede items, fordi de ikke må kombineres med udstyr i off-hand.
     private boolean canEquip(Player player, InventoryItem item) {
         //Vi tjekker om der er fejl i selve typen af slot
         String slot = getEquipmentSlotType(item);
@@ -141,10 +145,18 @@ public class  EquipmentService {
     //Hjælpemetode der blot tjekker om player rent faktisk ejer det item der skal equippes.
     //I vores program har vi kun én player, og alle items vi opretter tilhører, men det er vel god praksis uanset.
     private boolean playerOwnsItem(Player player, InventoryItem item) {
-        return player.getInventory() != null
-                && player.getInventory().getId() == item.getInventoryId()
-                && player.getInventory().getItems().stream()
-                .anyMatch(inventoryItem -> inventoryItem.getId() == item.getId());
+        if (player.getInventory() == null) {
+            return false;
+        }
+        if (player.getInventory().getId() != item.getInventoryId()) {
+            return false;
+        }
+        for (InventoryItem inventoryItem : player.getInventory().getItems()) {
+            if (inventoryItem.getId() == item.getId()) {
+                return true;
+            }
+        }
+        return false;
     }
     //Hjælpemetode der finder frem til hvilken type Item vi har med at gøre, så den kan blive equipped korrekt.
     //Da
@@ -154,7 +166,10 @@ public class  EquipmentService {
             return "head";
         }
         if (category == ItemCategory.ARMOR) {
-            return item.getItem().getHandType() == HandType.OFF_HAND ? "offHand" : "body";
+            if (item.getItem().getHandType() == HandType.OFF_HAND) {
+                return "offHand";
+            }
+            return "body";
         }
         if (category == ItemCategory.WEAPON || category == ItemCategory.TOOL) {
             HandType handType = item.getItem().getHandType();

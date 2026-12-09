@@ -1,5 +1,8 @@
 package com.infiniteloopers.outpostmeridian.model;
 
+//Modelklassen for en Player der definerer et par referencer og værdier unikke for hver spiller i programmet.
+//Hver spiller vi opretter får tildelt en unik instans af både et Inventory og Equipment.
+
 public class Player {
     private int id;
     private String name;
@@ -47,14 +50,4 @@ public class Player {
         this.equipment = equipment;
     }
 
-    public void addCredits(int amount) {
-        this.credits += amount;
-    }
-
-    public void removeCredits(int amount) {
-        if (amount > this.credits) {
-            throw new IllegalArgumentException("Not enough credits");
-        }
-        this.credits -= amount;
-    }
 }

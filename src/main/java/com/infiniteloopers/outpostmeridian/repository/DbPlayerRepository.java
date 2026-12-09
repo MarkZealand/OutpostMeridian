@@ -8,6 +8,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+//DbPlayerRepository håndterer databaseadgang for Player-objekter.
+//Ud over de fælles opslag kan den opdatere spillerens credits.
 public class DbPlayerRepository extends BaseRepository<Player> {
 
     public DbPlayerRepository (DatabaseConnection db) {
@@ -33,20 +35,6 @@ public class DbPlayerRepository extends BaseRepository<Player> {
                 }
             }
         }
-    }
-
-    public int getCredits(int playerId) throws SQLException {
-        String sql = "SELECT * FROM player WHERE id = ?";
-        try (Connection connection = db.get();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setInt(1, playerId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt("credits");
-                }
-            }
-        }
-        throw new SQLException();
     }
 
     @Override

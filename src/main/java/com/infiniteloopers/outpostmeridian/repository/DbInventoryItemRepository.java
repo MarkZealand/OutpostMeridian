@@ -11,7 +11,10 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DbInventoryItemRepository  extends BaseRepository<InventoryItem>  {
+//DbInventoryItemRepository læser og ændrer rækker, der forbinder et inventory med dets items.
+//Den bruger DbItemRepository til at hente Item-typen for hver række.
+public class DbInventoryItemRepository extends BaseRepository<InventoryItem>
+        implements InventoryItemRepository {
 
     private final DbItemRepository dbItemRepository;
 
@@ -21,6 +24,7 @@ public class DbInventoryItemRepository  extends BaseRepository<InventoryItem>  {
     }
 
 
+    @Override
     public int saveAndReturnId(InventoryItem item) throws SQLException {
         String sql = "INSERT INTO inventory_item (inventory_id, slot_number, item_id, quantity) " +
                 "VALUES (?, ?, ?, ?)";
@@ -40,6 +44,7 @@ public class DbInventoryItemRepository  extends BaseRepository<InventoryItem>  {
         }
     }
 
+    @Override
     public void delete(int id) throws SQLException {
         String sql = "DELETE FROM inventory_item WHERE id = ?";
         try (Connection connection = db.get();
@@ -74,7 +79,7 @@ public class DbInventoryItemRepository  extends BaseRepository<InventoryItem>  {
 
 
     public List<InventoryItem> showInventoryItems(int inventoryId) throws SQLException {
-        List<InventoryItem> items = new ArrayList<>();
+        List<InventoryItem> items = new ArrayList<InventoryItem>();
         String sql = "SELECT * FROM inventory_item WHERE inventory_id = ? ORDER BY slot_number ASC";
         try (Connection connection = db.get();
              PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -88,6 +93,7 @@ public class DbInventoryItemRepository  extends BaseRepository<InventoryItem>  {
         return items;
     }
 
+    @Override
     public void updateQuantity(int id, int newQuantity) throws SQLException {
         String sql = "UPDATE inventory_item SET quantity = ? WHERE id = ?";
         try (Connection connection = db.get();
@@ -96,25 +102,6 @@ public class DbInventoryItemRepository  extends BaseRepository<InventoryItem>  {
             ps.setInt(2, id);
             if (ps.executeUpdate() == 0) {
                 throw new SQLException("Inventory item with id " + id + " does not exist");
-            }
-        }
-    }
-
-    public InventoryItem findByInventoryIdAndItemId(int inventoryId, int itemId)
-            throws SQLException {
-        String sql = "SELECT * FROM inventory_item " +
-                "WHERE inventory_id = ? AND item_id = ?";
-        try (Connection connection = db.get();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setInt(1, inventoryId);
-            ps.setInt(2, itemId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return mapRow(rs);
-                }
-                // Det er ikke nødvendigvis et problem der returneres nul.
-                // Det kan være hvis der ikke findes en stak i forvejen.
-                return null;
             }
         }
     }

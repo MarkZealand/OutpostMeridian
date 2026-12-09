@@ -4,51 +4,63 @@ import com.infiniteloopers.outpostmeridian.model.Inventory;
 import com.infiniteloopers.outpostmeridian.model.InventoryItem;
 import com.infiniteloopers.outpostmeridian.model.Item;
 import com.infiniteloopers.outpostmeridian.model.Player;
-import com.infiniteloopers.outpostmeridian.repository.DbInventoryItemRepository;
+import com.infiniteloopers.outpostmeridian.exception.InventoryWeightLimitException;
+import com.infiniteloopers.outpostmeridian.repository.InventoryItemRepository;
 import com.infiniteloopers.outpostmeridian.repository.DbInventoryRepository;
+import com.infiniteloopers.outpostmeridian.repository.DbPlayerRepository;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
 
+//InventoryService håndterer regler for inventory, såsom vægtgrænse, slots og stakke.
+//Den gemmer ændringer gennem repositories og opdaterer de relevante objekter i memory.
 public class InventoryService {
 
     private final DbInventoryRepository dbInventoryRepository;
-    private final DbInventoryItemRepository dbInventoryItemRepository;
+    private final DbPlayerRepository dbPlayerRepository;
+    private final InventoryItemRepository inventoryItemRepository;
 
     public InventoryService(DbInventoryRepository dbInventoryRepository,
-                            DbInventoryItemRepository dbInventoryItemRepository) {
+                            DbPlayerRepository dbPlayerRepository,
+                            InventoryItemRepository inventoryItemRepository) {
         this.dbInventoryRepository = dbInventoryRepository;
-        this.dbInventoryItemRepository = dbInventoryItemRepository;
+        this.dbPlayerRepository = dbPlayerRepository;
+        this.inventoryItemRepository = inventoryItemRepository;
     }
 
-    public void addItemToInventory(Inventory inventory, Item item) throws SQLException {
+    public void addItemToInventory(Inventory inventory, Item item)
+            throws SQLException, InventoryWeightLimitException {
         //Find eksisterende stack (null hvis ingen)
         InventoryItem existingStack = findExistingStack(inventory, item);
 
         //Validér slots
-        int newRows = existingStack == null ? 1 : 0;
+        int newRows = 0;
+        if (existingStack == null) {
+            newRows = 1;
+        }
         int availableSlots = Math.min(inventory.getUnlockedSlots(), inventory.getMaxSlots());
         if (inventory.getItems().size() + newRows > availableSlots) {
-            throw new IllegalArgumentException("Not enough slots");
+            throw new IllegalArgumentException("There are no free inventory slots.");
         }
 
         //Validér vægt
         if (inventory.totalWeight() + item.getWeightKg() > inventory.getMaxWeightKg()) {
-            throw new IllegalArgumentException("Too heavy");
+            throw new InventoryWeightLimitException(
+                    "This item would exceed the inventory's weight limit.");
         }
 
         //Fyld op i stack eller opret ny
         if (existingStack != null) {
             int newQuantity = existingStack.getQuantity() + 1;
-            dbInventoryItemRepository.updateQuantity(existingStack.getId(), newQuantity);
+            inventoryItemRepository.updateQuantity(existingStack.getId(), newQuantity);
             existingStack.setQuantity(newQuantity);
         }
         else {
             int slotNumber = nextAvailableSlot(inventory);
             InventoryItem newItem = new InventoryItem(0, inventory.getId(), slotNumber, 1, item);
-            int id = dbInventoryItemRepository.saveAndReturnId(newItem);
+            int id = inventoryItemRepository.saveAndReturnId(newItem);
             inventory.getItems().add(new InventoryItem(id, inventory.getId(), slotNumber, 1, item));
         }
     }
@@ -57,16 +69,16 @@ public class InventoryService {
         //Selvom vi bruger ArrayList til at håndtere inventoryItems i koden, bruger vores Database jo indekserede slots.
         //Derfor kan der eksempelvis være plads på slot 3, selvom der er 12 items osv.
         //Det kræver altså, at vi itererer gennem vores Inventory slots for at finde det første ledige slot.
-        List<Integer> slotsInUse = new ArrayList<>();
+        List<Integer> slotsInUse = new ArrayList<Integer>();
         for (InventoryItem item : inventory.getItems()) {
             slotsInUse.add(item.getSlotNumber());
         }
-        for (int slot = 1; slot <= Math.min(inventory.getUnlockedSlots(), inventory.getMaxSlots()); slot++) {
+        for (int slot = 1; slot <= Math.min(inventory.getUnlockedSlots(), inventory.getMaxSlots()); slot = slot + 1) {
             if (!slotsInUse.contains(slot)) {
                 return slot;
             }
         }
-        throw new IllegalStateException("No unlocked inventory slots are available");
+        throw new IllegalStateException("There are no free inventory slots.");
     }
 
     //Hjælpemetode der checker om vi allerede har et stackable InventoryItem, og hvis så, returnerer det.
@@ -90,16 +102,16 @@ public class InventoryService {
 
         if (player.getEquipment().isEquipped(item)) {
             throw new IllegalStateException(
-                    "Cannot remove equipped item – unequip it first");
+                    "Unequip this item before removing it.");
         }
 
         //Vi har allerede det specifikke InventoryItem sendt til os i metoden, så vi behøver ikke slå det op og kan direkte manipulere det.
         if (item.getQuantity() > 1) {
             int newQuantity = item.getQuantity() - 1;
-            dbInventoryItemRepository.updateQuantity(item.getId(), newQuantity);
+            inventoryItemRepository.updateQuantity(item.getId(), newQuantity);
             item.setQuantity(newQuantity);
         } else {
-            dbInventoryItemRepository.delete(item.getId());
+            inventoryItemRepository.delete(item.getId());
             player.getInventory().getItems().remove(item);
         }
     }
@@ -107,7 +119,8 @@ public class InventoryService {
     public void unlockSlots(Player player, int amount) throws SQLException {
 
         if (!canUnlockSlots(player, amount)) {
-            throw new IllegalStateException("Cannot unlock slots");
+            throw new IllegalStateException(
+                    "Cannot unlock slots. Check your credits and available slot limit.");
         }
         else {
             Inventory inventory = player.getInventory();
@@ -115,18 +128,19 @@ public class InventoryService {
             int newCredits = player.getCredits() - costToUnlock;
             int newUnlockedSlots = inventory.getUnlockedSlots() + amount;
 
-            dbInventoryRepository.updateUnlockState(
-                    player.getId(), newCredits, inventory.getId(), newUnlockedSlots);
+            dbInventoryRepository.updateUnlockedSlots(inventory.getId(), newUnlockedSlots);
+            dbPlayerRepository.updateCredits(player.getId(), newCredits);
             player.setCredits(newCredits);
             inventory.setUnlockedSlots(newUnlockedSlots);
         }
     }
 
     public boolean canUnlockSlots(Player player, int amount) {
-        if(amount <= 0)
+        if (amount <= 0) {
             return false;
-        if(player.getInventory().getUnlockedSlots() + amount <= player.getInventory().getMaxSlots()) {
-            if(player.getCredits() >= amount * player.getInventory().getSlotUnlockCost()) {
+        }
+        if (player.getInventory().getUnlockedSlots() + amount <= player.getInventory().getMaxSlots()) {
+            if (player.getCredits() >= amount * player.getInventory().getSlotUnlockCost()) {
                 return true;
             }
         }
