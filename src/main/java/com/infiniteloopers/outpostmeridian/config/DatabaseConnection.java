@@ -5,12 +5,13 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 //Klasse med konstante indstillinger for databaseforbindelse, samt get() Connection metoden der opretter forbindelsen.
+//Vi anvender også try/catch til at fange eventuelle fejl, hvis database driveren ikke kan køres/findes.
 
 public class DatabaseConnection {
 
     private static final String URL  = getEnv("DB_URL", "jdbc:mysql://localhost:3306/meridian");
     private static final String USER = getEnv("DB_USER", "root");
-    private static final String PASS = getEnv("DB_PASS", "");
+    private static final String PASS = getEnv("DB_PASS", "fanatic");
 
 
     private static String getEnv(String key, String fallback) {

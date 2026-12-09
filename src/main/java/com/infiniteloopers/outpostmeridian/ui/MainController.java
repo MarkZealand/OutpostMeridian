@@ -89,11 +89,11 @@ public class MainController {
                 "Default sort", "Name", "Weight", "Category", "Value"));
         sort.setValue("Default sort");
 
-        categoryFilter.getItems().add("All categories");
+        categoryFilter.getItems().add("Filter by category");
         for (ItemCategory category : ItemCategory.values()) {
             categoryFilter.getItems().add(category.name());
         }
-        categoryFilter.setValue("All categories");
+        categoryFilter.setValue("Filter by category");
 
         slotColumn.setCellValueFactory(
                 new Callback<TableColumn.CellDataFeatures<InventoryItem, Number>, ObservableValue<Number>>() {
@@ -331,9 +331,7 @@ public class MainController {
     }
 
     private void showError(Exception exception) {
-        if (exception instanceof SQLException) {
-            showMessage("The operation could not be completed because of a database error.");
-        } else if (exception instanceof NoSuchElementException) {
+        if (exception instanceof NoSuchElementException) {
             showMessage("The selected player's data could not be found.");
         } else {
             showMessage(exception.getMessage());
