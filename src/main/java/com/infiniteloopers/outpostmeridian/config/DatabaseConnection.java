@@ -11,7 +11,7 @@ public class DatabaseConnection {
 
     private static final String URL  = getEnv("DB_URL", "jdbc:mysql://localhost:3306/meridian");
     private static final String USER = getEnv("DB_USER", "root");
-    private static final String PASS = getEnv("DB_PASS", "fanatic");
+    private static final String PASS = getEnv("DB_PASS", "");
 
 
     private static String getEnv(String key, String fallback) {
