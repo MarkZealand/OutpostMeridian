@@ -6,7 +6,6 @@ import com.infiniteloopers.outpostmeridian.model.Player;
 import com.infiniteloopers.outpostmeridian.model.enums.ItemCategory;
 import com.infiniteloopers.outpostmeridian.model.enums.SortCriteria;
 import com.infiniteloopers.outpostmeridian.exception.InventoryWeightLimitException;
-import com.infiniteloopers.outpostmeridian.repository.DbItemRepository;
 import com.infiniteloopers.outpostmeridian.service.EquipmentService;
 import com.infiniteloopers.outpostmeridian.service.InventoryService;
 import com.infiniteloopers.outpostmeridian.service.PlayerService;
@@ -14,7 +13,6 @@ import com.infiniteloopers.outpostmeridian.service.PlayerService;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 //InventoryFacade klassen har ansvar for at samle metoder fra de tre service klasser og give en enkel "API" til UI laget.
 //Med andre ord, så styrer klassen altså UI handlinger på tværs af services, så controlleren ikke skal kalde dem direkte.
@@ -26,14 +24,12 @@ public class InventoryFacade {
     private final PlayerService playerService;
     private final InventoryService inventoryService;
     private final EquipmentService equipmentService;
-    private final DbItemRepository dbItemRepository;
 
     public InventoryFacade(PlayerService playerService, InventoryService inventoryService,
-                           EquipmentService equipmentService, DbItemRepository dbItemRepository) {
+                           EquipmentService equipmentService) {
         this.playerService = playerService;
         this.inventoryService = inventoryService;
         this.equipmentService = equipmentService;
-        this.dbItemRepository = dbItemRepository;
     }
 
     public Player loadPlayer(int playerId) throws SQLException {
@@ -44,12 +40,7 @@ public class InventoryFacade {
         return playerService.getPlayers();
     }
 
-    public void addRandomItem(Player player) throws SQLException, InventoryWeightLimitException {
-        List<Item> items = dbItemRepository.findAll();
-        if (items.isEmpty()) {
-            throw new IllegalStateException("There are no items available to add.");
-        }
-        Item item = items.get(ThreadLocalRandom.current().nextInt(items.size()));
+    public void addItem(Player player, Item item) throws SQLException, InventoryWeightLimitException {
         inventoryService.addItemToInventory(player.getInventory(), item);
     }
 

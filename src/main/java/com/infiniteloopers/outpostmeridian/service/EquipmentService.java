@@ -143,12 +143,9 @@ public class  EquipmentService {
     }
 
     //Hjælpemetode der blot tjekker om player rent faktisk ejer det item der skal equippes.
-    //I vores program har vi kun én player, og alle items vi opretter tilhører, men det er vel god praksis uanset.
+    //I vores program har vi flere players, og et hvert item kan kun tilhøre en spiller.
     private boolean playerOwnsItem(Player player, InventoryItem item) {
-        if (player.getInventory() == null) {
-            return false;
-        }
-        if (player.getInventory().getId() != item.getInventoryId()) {
+        if (player.getInventory() == null || player.getInventory().getId() != item.getInventoryId()) {
             return false;
         }
         for (InventoryItem inventoryItem : player.getInventory().getItems()) {

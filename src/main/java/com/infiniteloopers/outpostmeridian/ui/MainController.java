@@ -207,14 +207,19 @@ public class MainController {
     }
 
     @FXML
-    private void addRandomItem() {
+    private void addItem() {
         if (!hasPlayer()) {
             return;
         }
+        InventoryItem selectedItem = inventoryTable.getSelectionModel().getSelectedItem();
+        if (selectedItem == null) {
+            showMessage("Select an item first.");
+            return;
+        }
         try {
-            facade.addRandomItem(player);
+            facade.addItem(player, selectedItem.getItem());
             refreshInventory();
-            messageLabel.setText("Added a random item.");
+            messageLabel.setText("Added " + selectedItem.getItem().getName() + ".");
         } catch (SQLException | InventoryWeightLimitException
                  | IllegalArgumentException | IllegalStateException exception) {
             showError(exception);
@@ -298,8 +303,9 @@ public class MainController {
             return;
         }
         ItemCategory category = null;
-        if (!"All categories".equals(categoryFilter.getValue())) {
-            category = ItemCategory.valueOf(categoryFilter.getValue());
+        String selectedCategory = categoryFilter.getValue();
+        if (selectedCategory != null && !"Filter by category".equals(selectedCategory)) {
+            category = ItemCategory.valueOf(selectedCategory);
         }
         SortCriteria sortCriteria = null;
         if (sort.getValue() != null && !"Default sort".equals(sort.getValue())) {

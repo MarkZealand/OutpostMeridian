@@ -96,6 +96,10 @@ public class InventoryService {
     }
 
     public void removeItemFromInventory(Player player, InventoryItem item) throws SQLException {
+        if (!playerOwnsItem(player, item)) {
+            throw new IllegalStateException("This item does not belong to the selected player.");
+        }
+
         //Først tjekker vi om item er equipped. Altså, vi kan godt slette et item fra inventory hvis det er equipped i princippet,
         //men det er lidt simplere at nægte, da vi så ikke også skal fjerne item fra equipment listen hvis det er, og vi skal alligevel
         //lave et tjek om it item er equipped uanset om vi sletter equipped items eller ej. Så dette føles mere elegant.
@@ -114,6 +118,19 @@ public class InventoryService {
             inventoryItemRepository.delete(item.getId());
             player.getInventory().getItems().remove(item);
         }
+    }
+
+    private boolean playerOwnsItem(Player player, InventoryItem item) {
+        Inventory inventory = player.getInventory();
+        if (inventory == null || inventory.getId() != item.getInventoryId()) {
+            return false;
+        }
+        for (InventoryItem inventoryItem : inventory.getItems()) {
+            if (inventoryItem.getId() == item.getId()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void unlockSlots(Player player, int amount) throws SQLException {

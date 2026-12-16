@@ -37,8 +37,7 @@ public class MainApp extends Application {
                 inventoryRepository, playerRepository, inventoryItemRepository);
         EquipmentService equipmentService = new EquipmentService(
                 playerRepository, equipmentRepository, inventoryRepository, inventoryItemRepository);
-        InventoryFacade facade = new InventoryFacade(
-                playerService, inventoryService, equipmentService, itemRepository);
+        InventoryFacade facade = new InventoryFacade(playerService, inventoryService, equipmentService);
 
         FXMLLoader loader = new FXMLLoader(
                 getClass().getResource("/com/infiniteloopers/outpostmeridian/MainView.fxml"));

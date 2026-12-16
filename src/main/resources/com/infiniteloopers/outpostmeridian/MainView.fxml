@@ -28,7 +28,7 @@
                 </HBox>
                 <HBox layoutX="10.0" layoutY="10.0" prefHeight="100.0" prefWidth="200.0">
                     <children>
-                        <Button fx:id="addRandomItemButton" mnemonicParsing="false" onAction="#addRandomItem" text="Add Random Item">
+                        <Button fx:id="addItemButton" mnemonicParsing="false" onAction="#addItem" text="Add Selected Item">
                             <HBox.margin>
                                 <Insets left="20.0" right="20.0" />
                             </HBox.margin>
