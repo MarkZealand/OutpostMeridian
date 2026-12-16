@@ -31,8 +31,8 @@ public class PlayerService {
     public Player loadPlayer(int id) throws SQLException {
         //Takket være override af mapRow() opretter vi her et nyt player objekt.
         Player player = dbPlayerRepository.findById(id);
-        //Da vi ikke i databasen kender til instanserne af equipment og inventory, skal de tilknyttes i koden.
-        //Vi søger med spillerens ID i de to repositories for at knytte dem korrekt sammen.
+        //Databasen gemmer inventory og equipment som rækker knyttet til spilleren.
+        //Her henter vi de tilhørende objekter og kobler dem sammen med Player-objektet.
         Equipment equipment = dbEquipmentRepository.findByPlayerId(id);
         Inventory inventory = dbInventoryRepository.findByPlayerId(id);
         inventory.getItems().addAll(dbInventoryItemRepository.showInventoryItems(inventory.getId()));

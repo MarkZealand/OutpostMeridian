@@ -26,8 +26,7 @@ public class DbEquipmentRepository  extends BaseRepository<Equipment> {
         return "equipment";
     }
 
-    //Ligesom i DbInventoryRepository, skal vi også her kunne bruge spillerens ID til at finde
-    //den specifikke tabel af typen Equipment som spilleren er knyttet til.
+    //Denne metode finder spillerens equipment ud fra spillerens ID.
     public Equipment findByPlayerId(int playerId) throws SQLException {
         String sql = "SELECT * FROM equipment WHERE player_id = ?";
         try (Connection connection = db.get();

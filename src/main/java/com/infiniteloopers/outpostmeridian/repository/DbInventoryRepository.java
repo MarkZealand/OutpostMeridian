@@ -32,8 +32,7 @@ public class DbInventoryRepository extends BaseRepository<Inventory> {
         }
     }
 
-    //Vi kan ikke undgå at implementere findByPlayerId, da vi trods alt ofte kender player_id før vi kender til
-    //inventory id værdien, som vi bruger som opslag i Repository klassen med findById() metoden.
+    //Denne metode finder et inventory ud fra spillerens ID. Det er nyttigt, når vi kender spilleren, men endnu ikke inventoryets ID.
     public Inventory findByPlayerId(int playerId) throws SQLException {
         String sql = "SELECT * FROM " + getTableName() + " WHERE player_id = ?";
         try (Connection connection = db.get();

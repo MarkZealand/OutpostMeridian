@@ -16,8 +16,8 @@ import java.util.List;
 
 //InventoryFacade klassen har ansvar for at samle metoder fra de tre service klasser og give en enkel "API" til UI laget.
 //Med andre ord, så styrer klassen altså UI handlinger på tværs af services, så controlleren ikke skal kalde dem direkte.
-//Det er også her i facaden at vi bruger BubbleSort metoden, som så kan kaldes i UI for eksempel af MainController til FXML
-//men BubbleSort kunne også kaldes af CLI eller anden UI implementation for den sags skyld.
+//Facaden bruger BubbleSort til at sortere inventory-items, når UI'et beder om en sorteret visning.
+//Sorteringsmetoden kan også bruges af andre dele af programmet.
 
 public class InventoryFacade {
 

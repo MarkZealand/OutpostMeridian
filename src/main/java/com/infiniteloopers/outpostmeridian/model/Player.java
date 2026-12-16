@@ -1,7 +1,7 @@
 package com.infiniteloopers.outpostmeridian.model;
 
-//Modelklassen for en Player der definerer et par referencer og værdier unikke for hver spiller i programmet.
-//Hver spiller vi opretter får tildelt en unik instans af både et Inventory og Equipment.
+//Modelklassen for en Player med spillerens værdier og referencer til inventory og equipment.
+//Referencerne til inventory og equipment kan sættes, når spillerens data indlæses.
 
 public class Player {
     private int id;

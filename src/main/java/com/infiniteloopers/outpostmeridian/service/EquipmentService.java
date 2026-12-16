@@ -155,8 +155,8 @@ public class  EquipmentService {
         }
         return false;
     }
-    //Hjælpemetode der finder frem til hvilken type Item vi har med at gøre, så den kan blive equipped korrekt.
-    //Da
+    //Hjælpemetode der finder ud af, hvilken udstyrsplads itemet passer til.
+    //Resultatet bruges, når vi skal afgøre, hvor itemet kan udstyres.
     public String getEquipmentSlotType(InventoryItem item) {
         ItemCategory category = item.getItem().getCategory();
         if (category == ItemCategory.HELMET) {

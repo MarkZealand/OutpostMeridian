@@ -3,10 +3,9 @@ package com.infiniteloopers.outpostmeridian.model;
 import com.infiniteloopers.outpostmeridian.model.enums.HandType;
 import com.infiniteloopers.outpostmeridian.model.enums.ItemCategory;
 
-//Denne klasse definerer reglerne for et givent Item i programmet. Disse items er ikke direkte knyttet til hverken spiller eller inventory.
-//Selve Item modellen har derfor referencer og værdier for navn, vægt, kategori og typen af equipment,
-//ligesom det også er her vi vælger om man kan tilføje flere af samme item til en stak eller ej.
-//Når et Item bliver tilføjet til Inventory, bliver der oprettet en unik instans af InventoryItem der henviser til Item klassen.
+//Denne klasse beskriver et Item, som ikke i sig selv er knyttet til en spiller eller et inventory.
+//Den indeholder blandt andet navn, vægt, kategori, udstyrstype og den maksimale stakstørrelse.
+//Når et item tilføjes til et inventory, oprettes der en InventoryItem, som henviser til dette Item.
 
 public class Item {
 
